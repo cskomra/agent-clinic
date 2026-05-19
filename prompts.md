@@ -26,3 +26,7 @@ Add a target audience to the mission:
 ## Prompt 5
 
 In tech stack add that we use SQLite.
+
+## Standing Rule
+
+For all implementation prompts, use test-driven development and maintain 100% code coverage for project scope.

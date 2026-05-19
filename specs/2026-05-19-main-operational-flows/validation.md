@@ -5,4 +5,7 @@
 - Records for agents, staff, and appointments are created, read, updated, and deleted as expected
 - All flows work in a modern browser
 - Manual review confirms UI clarity and data persistence
-- Automated or manual tests pass for booking and records CRUD
+- Tests are written first for new behavior (TDD evidence visible in commit history)
+- Automated tests pass for booking and records CRUD
+- Coverage report shows 100% code coverage for project scope
+- Feature is not mergeable if tests fail or coverage is below 100%
