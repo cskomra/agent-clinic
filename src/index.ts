@@ -31,40 +31,48 @@ export interface MainOperationalFlowSeed {
 	};
 }
 
-function cloneAgentsModel(seed: AgentUIItem[]): AgentsRecordsUIModel {
-	const model = createAgentsRecordsUIModel();
+type SeedableModel<TItem extends { id: number }> = {
+	items: TItem[];
+	nextId: number;
+};
+
+function getNextId<TItem extends { id: number }>(items: TItem[]): number {
+	return items.reduce((maxId, item) => Math.max(maxId, item.id), 0) + 1;
+}
+
+function seedModel<TItem extends { id: number }>(
+	model: SeedableModel<TItem>,
+	seed: TItem[],
+): SeedableModel<TItem> {
 	model.items = seed.map((item) => ({ ...item }));
-	model.nextId = seed.length + 1;
+	model.nextId = getNextId(model.items);
 	return model;
+}
+
+function cloneAgentsModel(seed: AgentUIItem[]): AgentsRecordsUIModel {
+	return seedModel(createAgentsRecordsUIModel(), seed);
 }
 
 function cloneStaffModel(seed: StaffUIItem[]): StaffRecordsUIModel {
-	const model = createStaffRecordsUIModel();
-	model.items = seed.map((item) => ({ ...item }));
-	model.nextId = seed.length + 1;
-	return model;
+	return seedModel(createStaffRecordsUIModel(), seed);
 }
 
 function cloneAppointmentsModel(seed: AppointmentUIItem[]): AppointmentsRecordsUIModel {
-	const model = createAppointmentsRecordsUIModel();
-	model.items = seed.map((item) => ({ ...item }));
-	model.nextId = seed.length + 1;
-	return model;
+	return seedModel(createAppointmentsRecordsUIModel(), seed);
 }
 
 function createBookingModel(
 	bookingSeed: MainOperationalFlowSeed['bookingSeed'],
 ): AppointmentsRecordsUIModel {
-	const model = createAppointmentsRecordsUIModel();
-	model.items = bookingSeed.map((item, index) => ({
+	const seededBookings = bookingSeed.map((item, index) => ({
 		id: index + 1,
 		agentId: item.agentId,
 		staffId: item.staffId,
 		startsAt: item.startsAt,
 		notes: item.notes,
 	}));
-	model.nextId = bookingSeed.length + 1;
-	return model;
+
+	return seedModel(createAppointmentsRecordsUIModel(), seededBookings);
 }
 
 export function createMainOperationalFlowHarness(seed: MainOperationalFlowSeed) {
