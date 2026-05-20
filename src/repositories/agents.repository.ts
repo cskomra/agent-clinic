@@ -1,4 +1,5 @@
 import type { DatabaseConnection } from '../db/connection';
+import { asNullable, toInsertId } from './repository.utils';
 
 export interface AgentRecord {
   id: number;
@@ -16,6 +17,12 @@ export interface UpdateAgentInput {
   status?: string;
 }
 
+interface AgentRow {
+  id: number;
+  name: string;
+  status: string;
+}
+
 export class AgentsRepository {
   public constructor(private readonly db: DatabaseConnection) {}
 
@@ -25,7 +32,7 @@ export class AgentsRepository {
       .run(input.name, input.status);
 
     return {
-      id: Number(insert.lastInsertRowid),
+      id: toInsertId(insert.lastInsertRowid),
       name: input.name,
       status: input.status,
     };
@@ -34,9 +41,9 @@ export class AgentsRepository {
   public async getById(id: number): Promise<AgentRecord | null> {
     const row = this.db
       .prepare('SELECT id, name, status FROM agents WHERE id = ?')
-      .get(id) as AgentRecord | undefined;
+      .get(id) as AgentRow | undefined;
 
-    return row ?? null;
+    return asNullable(row);
   }
 
   public async update(id: number, input: UpdateAgentInput): Promise<AgentRecord> {

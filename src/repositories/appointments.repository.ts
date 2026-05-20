@@ -1,4 +1,5 @@
 import type { DatabaseConnection } from '../db/connection';
+import { toInsertId } from './repository.utils';
 
 export interface AppointmentRecord {
   id: number;
@@ -39,7 +40,7 @@ export class AppointmentsRepository {
       .run(input.agentId, input.staffId, input.startsAt, input.notes);
 
     return {
-      id: Number(insert.lastInsertRowid),
+      id: toInsertId(insert.lastInsertRowid),
       agentId: input.agentId,
       staffId: input.staffId,
       startsAt: input.startsAt,

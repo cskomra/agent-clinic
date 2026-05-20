@@ -1,4 +1,5 @@
 import type { DatabaseConnection } from '../db/connection';
+import { asNullable, toInsertId } from './repository.utils';
 
 export interface StaffRecord {
   id: number;
@@ -16,6 +17,12 @@ export interface UpdateStaffInput {
   role?: string;
 }
 
+interface StaffRow {
+  id: number;
+  name: string;
+  role: string;
+}
+
 export class StaffRepository {
   public constructor(private readonly db: DatabaseConnection) {}
 
@@ -25,7 +32,7 @@ export class StaffRepository {
       .run(input.name, input.role);
 
     return {
-      id: Number(insert.lastInsertRowid),
+      id: toInsertId(insert.lastInsertRowid),
       name: input.name,
       role: input.role,
     };
@@ -34,9 +41,9 @@ export class StaffRepository {
   public async getById(id: number): Promise<StaffRecord | null> {
     const row = this.db
       .prepare('SELECT id, name, role FROM staff WHERE id = ?')
-      .get(id) as StaffRecord | undefined;
+      .get(id) as StaffRow | undefined;
 
-    return row ?? null;
+    return asNullable(row);
   }
 
   public async update(id: number, input: UpdateStaffInput): Promise<StaffRecord> {
