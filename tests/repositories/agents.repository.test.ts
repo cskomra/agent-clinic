@@ -36,6 +36,20 @@ describe('AgentsRepository', () => {
     expect(updated.status).toBe('stable');
   });
 
+  it('updates agent name while preserving status', async () => {
+    const created = await repository.create({
+      name: 'Agent Nova',
+      status: 'recovering',
+    });
+
+    const updated = await repository.update(created.id, {
+      name: 'Agent Nova Prime',
+    });
+
+    expect(updated.name).toBe('Agent Nova Prime');
+    expect(updated.status).toBe('recovering');
+  });
+
   it('deletes an agent record', async () => {
     const created = await repository.create({
       name: 'Agent Nova',
@@ -45,6 +59,11 @@ describe('AgentsRepository', () => {
     await repository.delete(created.id);
 
     const loaded = await repository.getById(created.id);
+    expect(loaded).toBeNull();
+  });
+
+  it('returns null for unknown agent id', async () => {
+    const loaded = await repository.getById(9999);
     expect(loaded).toBeNull();
   });
 });

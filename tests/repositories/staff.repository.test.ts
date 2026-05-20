@@ -36,6 +36,20 @@ describe('StaffRepository', () => {
     expect(updated.role).toBe('lead-therapist');
   });
 
+  it('updates staff name while preserving role', async () => {
+    const created = await repository.create({
+      name: 'Dr. Kline',
+      role: 'therapist',
+    });
+
+    const updated = await repository.update(created.id, {
+      name: 'Dr. Kline II',
+    });
+
+    expect(updated.name).toBe('Dr. Kline II');
+    expect(updated.role).toBe('therapist');
+  });
+
   it('deletes a staff record', async () => {
     const created = await repository.create({
       name: 'Dr. Kline',
@@ -45,6 +59,11 @@ describe('StaffRepository', () => {
     await repository.delete(created.id);
 
     const loaded = await repository.getById(created.id);
+    expect(loaded).toBeNull();
+  });
+
+  it('returns null for unknown staff id', async () => {
+    const loaded = await repository.getById(9999);
     expect(loaded).toBeNull();
   });
 });
