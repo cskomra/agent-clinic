@@ -58,7 +58,7 @@ export function renderUiPage(): string {
     <button id="create-agent">Create Agent</button>
     <button id="update-staff">Update Staff 1</button>
     <button id="delete-appointment">Delete Appointment 1</button>
-    <pre id="dashboard-output"></pre>
+    <section id="dashboard-output"></section>
     <pre id="action-output"></pre>
     <script>
       async function callJson(path, method, body) {
@@ -73,7 +73,7 @@ export function renderUiPage(): string {
 
       async function refreshDashboard() {
         const result = await callJson('/api/dashboard', 'GET');
-        document.getElementById('dashboard-output').textContent = result.html;
+        document.getElementById('dashboard-output').innerHTML = result.html;
       }
 
       async function runAction(path, method, body) {
