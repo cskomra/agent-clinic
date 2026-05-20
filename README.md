@@ -30,6 +30,20 @@ AgentClinic is a TypeScript-first operational dashboard prototype for agents and
 
 Merges are blocked when any test fails or when coverage drops below 100%.
 
+## Run the local UI
+
+1. Install dependencies:
+	- `npm install`
+2. Start the UI server:
+	- `npm run ui`
+3. Open the app:
+	- `http://localhost:3000`
+
+Optional:
+
+- `$env:PORT=4000; npm.cmd run ui` to run on another port in PowerShell
+- `npm run ui:start` to run the compiled server without rebuilding
+
 ## Main operational flow harness
 
 The app entrypoint exports a composable harness for end-to-end flow tests.
