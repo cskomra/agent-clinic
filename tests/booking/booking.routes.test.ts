@@ -48,4 +48,15 @@ describe('registerBookingRoutes', () => {
       expect(typeof route.handler).toBe('function');
     }
   });
+
+  it('uses placeholder handlers that throw until framework integration', () => {
+    const router = new FakeRouter();
+
+    registerBookingRoutes(router);
+
+    for (const route of router.routes) {
+      const handler = route.handler as () => void;
+      expect(() => handler()).toThrow('Route handler wiring is pending framework integration.');
+    }
+  });
 });

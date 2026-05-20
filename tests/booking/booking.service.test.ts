@@ -50,6 +50,11 @@ describe('BookingService', () => {
     expect(bookings).toHaveLength(1);
   });
 
+  it('returns an empty list when no bookings exist', async () => {
+    const bookings = await bookingService.listBookings();
+    expect(bookings).toEqual([]);
+  });
+
   it('updates an existing booking', async () => {
     const agent = await agentsRepository.create({ name: 'Agent Nova', status: 'recovering' });
     const staff = await staffRepository.create({ name: 'Dr. Kline', role: 'therapist' });
@@ -77,5 +82,52 @@ describe('BookingService', () => {
         notes: '',
       }),
     ).rejects.toThrow();
+  });
+
+  it('rejects non-positive booking id for updates', async () => {
+    await expect(bookingService.updateBooking(0, { notes: 'Nope' })).rejects.toThrow(
+      'Booking id must be a positive integer.',
+    );
+  });
+
+  it('rejects non-positive staff id input', async () => {
+    const agent = await agentsRepository.create({ name: 'Agent Nova', status: 'recovering' });
+
+    await expect(
+      bookingService.createBooking({
+        agentId: agent.id,
+        staffId: 0,
+        startsAt: '2026-05-20T09:00:00.000Z',
+        notes: 'Initial intake',
+      }),
+    ).rejects.toThrow('staffId must be a positive integer.');
+  });
+
+  it('rejects blank startsAt input', async () => {
+    const agent = await agentsRepository.create({ name: 'Agent Nova', status: 'recovering' });
+    const staff = await staffRepository.create({ name: 'Dr. Kline', role: 'therapist' });
+
+    await expect(
+      bookingService.createBooking({
+        agentId: agent.id,
+        staffId: staff.id,
+        startsAt: '   ',
+        notes: 'Initial intake',
+      }),
+    ).rejects.toThrow('startsAt is required.');
+  });
+
+  it('rejects blank notes input', async () => {
+    const agent = await agentsRepository.create({ name: 'Agent Nova', status: 'recovering' });
+    const staff = await staffRepository.create({ name: 'Dr. Kline', role: 'therapist' });
+
+    await expect(
+      bookingService.createBooking({
+        agentId: agent.id,
+        staffId: staff.id,
+        startsAt: '2026-05-20T09:00:00.000Z',
+        notes: '   ',
+      }),
+    ).rejects.toThrow('notes is required.');
   });
 });
