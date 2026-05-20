@@ -39,3 +39,12 @@ export function createNavigationModel(currentPath: string): NavigationModel {
     })),
   };
 }
+
+export function renderNavigationMarkup(currentPath: string): string {
+  return createNavigationModel(currentPath)
+    .items.map(
+      (item) =>
+        `<a href="${item.path}"${item.isActive ? ' aria-current="page"' : ''}>${item.label}</a>`,
+    )
+    .join('');
+}

@@ -1,3 +1,5 @@
+import { createCrudModel, createCrudItem, deleteCrudItem, updateCrudItem } from './shared';
+
 export interface AgentUIItem {
   id: number;
   name: string;
@@ -20,25 +22,18 @@ export interface UpdateAgentFormValues {
 }
 
 export function createAgentsRecordsUIModel(): AgentsRecordsUIModel {
-  return {
-    items: [],
-    nextId: 1,
-  };
+  return createCrudModel<AgentUIItem>();
 }
 
 export function submitCreateAgentForm(
   model: AgentsRecordsUIModel,
   values: CreateAgentFormValues,
 ): AgentUIItem {
-  const created: AgentUIItem = {
-    id: model.nextId,
+  return createCrudItem(model, (id) => ({
+    id,
     name: values.name,
     status: values.status,
-  };
-
-  model.nextId += 1;
-  model.items.push(created);
-  return created;
+  }));
 }
 
 export function submitUpdateAgentForm(
@@ -46,18 +41,13 @@ export function submitUpdateAgentForm(
   id: number,
   values: UpdateAgentFormValues,
 ): AgentUIItem {
-  const index = model.items.findIndex((item) => item.id === id);
-  const current = model.items[index];
-  const updated: AgentUIItem = {
+  return updateCrudItem(model, id, (current) => ({
     id,
     name: values.name ?? current.name,
     status: values.status ?? current.status,
-  };
-
-  model.items[index] = updated;
-  return updated;
+  }));
 }
 
 export function deleteAgentFromUI(model: AgentsRecordsUIModel, id: number): void {
-  model.items = model.items.filter((item) => item.id !== id);
+  deleteCrudItem(model, id);
 }

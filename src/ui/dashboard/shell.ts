@@ -7,7 +7,10 @@ export interface DashboardShellInput {
   title: string;
   role: 'agent' | 'staff';
   metrics: DashboardMetric[];
+  currentPath?: string;
 }
+
+import { renderNavigationMarkup } from '../navigation/model';
 
 export function renderDashboardShell(input: DashboardShellInput): string {
   const metricsMarkup = input.metrics
@@ -16,6 +19,7 @@ export function renderDashboardShell(input: DashboardShellInput): string {
         `<li class="metric"><span class="metric-label">${metric.label}</span><span class="metric-value">${metric.value}</span></li>`,
     )
     .join('');
+  const currentPath = input.currentPath ?? '/dashboard';
 
   return `
 <section class="dashboard-shell">
@@ -24,9 +28,7 @@ export function renderDashboardShell(input: DashboardShellInput): string {
     <p>Role: ${input.role}</p>
   </header>
   <nav role="navigation" aria-label="Dashboard navigation">
-    <a href="/dashboard">Dashboard</a>
-    <a href="/booking">Booking</a>
-    <a href="/records">Records</a>
+    ${renderNavigationMarkup(currentPath)}
   </nav>
   <main role="main">
     <h2>Key Metrics</h2>

@@ -1,3 +1,5 @@
+import { createCrudModel, createCrudItem, deleteCrudItem, updateCrudItem } from './shared';
+
 export interface AppointmentUIItem {
   id: number;
   agentId: number;
@@ -26,27 +28,20 @@ export interface UpdateAppointmentFormValues {
 }
 
 export function createAppointmentsRecordsUIModel(): AppointmentsRecordsUIModel {
-  return {
-    items: [],
-    nextId: 1,
-  };
+  return createCrudModel<AppointmentUIItem>();
 }
 
 export function submitCreateAppointmentForm(
   model: AppointmentsRecordsUIModel,
   values: CreateAppointmentFormValues,
 ): AppointmentUIItem {
-  const created: AppointmentUIItem = {
-    id: model.nextId,
+  return createCrudItem(model, (id) => ({
+    id,
     agentId: values.agentId,
     staffId: values.staffId,
     startsAt: values.startsAt,
     notes: values.notes,
-  };
-
-  model.nextId += 1;
-  model.items.push(created);
-  return created;
+  }));
 }
 
 export function submitUpdateAppointmentForm(
@@ -54,20 +49,15 @@ export function submitUpdateAppointmentForm(
   id: number,
   values: UpdateAppointmentFormValues,
 ): AppointmentUIItem {
-  const index = model.items.findIndex((item) => item.id === id);
-  const current = model.items[index];
-  const updated: AppointmentUIItem = {
+  return updateCrudItem(model, id, (current) => ({
     id,
     agentId: values.agentId ?? current.agentId,
     staffId: values.staffId ?? current.staffId,
     startsAt: values.startsAt ?? current.startsAt,
     notes: values.notes ?? current.notes,
-  };
-
-  model.items[index] = updated;
-  return updated;
+  }));
 }
 
 export function deleteAppointmentFromUI(model: AppointmentsRecordsUIModel, id: number): void {
-  model.items = model.items.filter((item) => item.id !== id);
+  deleteCrudItem(model, id);
 }

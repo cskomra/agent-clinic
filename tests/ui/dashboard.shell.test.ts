@@ -30,4 +30,16 @@ describe('Dashboard shell', () => {
     expect(html).toContain('role="main"');
     expect(html).toContain('aria-label="Dashboard navigation"');
   });
+
+  it('marks the current navigation item for the active route', () => {
+    const html = renderDashboardShell({
+      title: 'AgentClinic Dashboard',
+      role: 'staff',
+      currentPath: '/records',
+      metrics: [],
+    });
+
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('<a href="/records" aria-current="page">Records</a>');
+  });
 });
