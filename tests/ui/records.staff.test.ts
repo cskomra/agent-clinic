@@ -35,6 +35,18 @@ describe('Staff records UI interactions', () => {
     expect(updated.role).toBe('lead-therapist');
   });
 
+  it('keeps the staff role when only the name changes', () => {
+    const created = submitCreateStaffForm(model, {
+      name: 'Dr. Kline',
+      role: 'therapist',
+    });
+
+    const updated = submitUpdateStaffForm(model, created.id, { name: 'Dr. Kline II' });
+
+    expect(updated.name).toBe('Dr. Kline II');
+    expect(updated.role).toBe('therapist');
+  });
+
   it('deletes a staff record via UI action', () => {
     const created = submitCreateStaffForm(model, {
       name: 'Dr. Kline',

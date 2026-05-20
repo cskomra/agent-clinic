@@ -39,6 +39,22 @@ describe('Appointments records UI interactions', () => {
     expect(updated.notes).toBe('Updated intake');
   });
 
+  it('keeps appointment notes when only the start time changes', () => {
+    const created = submitCreateAppointmentForm(model, {
+      agentId: 1,
+      staffId: 1,
+      startsAt: '2026-05-20T09:00:00.000Z',
+      notes: 'Initial intake',
+    });
+
+    const updated = submitUpdateAppointmentForm(model, created.id, {
+      startsAt: '2026-05-20T10:00:00.000Z',
+    });
+
+    expect(updated.startsAt).toBe('2026-05-20T10:00:00.000Z');
+    expect(updated.notes).toBe('Initial intake');
+  });
+
   it('deletes an appointment via UI action', () => {
     const created = submitCreateAppointmentForm(model, {
       agentId: 1,

@@ -35,6 +35,18 @@ describe('Agents records UI interactions', () => {
     expect(updated.status).toBe('stable');
   });
 
+  it('keeps the agent status when only the name changes', () => {
+    const created = submitCreateAgentForm(model, {
+      name: 'Agent Nova',
+      status: 'recovering',
+    });
+
+    const updated = submitUpdateAgentForm(model, created.id, { name: 'Agent Nova Prime' });
+
+    expect(updated.name).toBe('Agent Nova Prime');
+    expect(updated.status).toBe('recovering');
+  });
+
   it('deletes an agent via UI action', () => {
     const created = submitCreateAgentForm(model, {
       name: 'Agent Nova',
