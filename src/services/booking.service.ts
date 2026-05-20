@@ -6,6 +6,22 @@ import {
   type UpdateAppointmentInput,
 } from '../repositories/appointments.repository';
 
+function assertPositiveInteger(value: number, label: string): void {
+  if (value <= 0) {
+    throw new Error(`${label} must be a positive integer.`);
+  }
+}
+
+function assertNonBlank(value: string, label: string): void {
+  if (!value.trim()) {
+    throw new Error(`${label} is required.`);
+  }
+}
+
+function toIdList(rows: Array<{ id: number }>): number[] {
+  return rows.map((row) => row.id);
+}
+
 export class BookingService {
   private readonly appointmentsRepository: AppointmentsRepository;
 
@@ -23,33 +39,28 @@ export class BookingService {
       .prepare('SELECT id FROM appointments ORDER BY id')
       .all() as Array<{ id: number }>;
 
-    const bookings = await Promise.all(rows.map(async (row) => this.appointmentsRepository.getById(row.id)));
-    return bookings.filter((booking): booking is AppointmentRecord => booking !== null);
+    const bookingIds = toIdList(rows);
+    return this.resolveBookingsByIds(bookingIds);
   }
 
   public async updateBooking(id: number, input: UpdateAppointmentInput): Promise<AppointmentRecord> {
-    if (id <= 0) {
-      throw new Error('Booking id must be a positive integer.');
-    }
+    assertPositiveInteger(id, 'Booking id');
 
     return this.appointmentsRepository.update(id, input);
   }
 
   private validateCreateInput(input: CreateAppointmentInput): void {
-    if (input.agentId <= 0) {
-      throw new Error('agentId must be a positive integer.');
-    }
+    assertPositiveInteger(input.agentId, 'agentId');
+    assertPositiveInteger(input.staffId, 'staffId');
+    assertNonBlank(input.startsAt, 'startsAt');
+    assertNonBlank(input.notes, 'notes');
+  }
 
-    if (input.staffId <= 0) {
-      throw new Error('staffId must be a positive integer.');
-    }
+  private async resolveBookingsByIds(bookingIds: number[]): Promise<AppointmentRecord[]> {
+    const bookings = await Promise.all(
+      bookingIds.map(async (bookingId) => this.appointmentsRepository.getById(bookingId)),
+    );
 
-    if (!input.startsAt.trim()) {
-      throw new Error('startsAt is required.');
-    }
-
-    if (!input.notes.trim()) {
-      throw new Error('notes is required.');
-    }
+    return bookings.filter((booking): booking is AppointmentRecord => booking !== null);
   }
 }
