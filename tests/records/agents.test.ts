@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createTestDatabase, initializeSchema } from '../../src/db/schema';
-import { AgentsService } from '../../src/services/agents.service';
 import { registerAgentsRoutes } from '../../src/routes/agents.routes';
+import { AgentsService } from '../../src/services/agents.service';
 
 interface FakeRoute {
   method: 'get' | 'post' | 'patch' | 'delete';
